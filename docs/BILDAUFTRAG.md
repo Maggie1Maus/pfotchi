@@ -21,7 +21,7 @@ Im Spiel wird alles **2-fach vergrößert**. Ein 48er-Hund ist also 96 Pixel gro
 ## 1. So gehst du vor
 
 1. **Stil-Vorgabe immer mitgeben.** Den Block unten (Abschnitt 2) kopierst du vor jeden Prompt. So sehen alle Bilder einheitlich aus.
-2. **Mit dem Welpen anfangen.** Wenn er dir gefällt, nimm ihn als **Referenzbild** für alle weiteren Hunde („same character as reference“). So bleibt es erkennbar derselbe Hund.
+2. **Referenzbild mitgeben.** Gib der Bild-KI einen Platzhalter aus `assets/sprites/` mit (z. B. `pet_sunny.png`, vergrößert) und schreibe „same character and style as reference“. So bleibt es erkennbar derselbe Hund.
 3. **Prompts auf Englisch.** Die meisten Bild-KIs liefern damit genauere Ergebnisse. Deshalb sind die Prompts unten englisch, die Erklärungen deutsch.
 4. **Auf Pixelgröße bringen.** Bild-KIs liefern meist große Bilder (z. B. 1024 × 1024), bei denen die „Pixel“ nicht exakt auf einem Raster liegen. Am schönsten wird es so:
    - Bild in **Piskel** (kostenlos, im Browser), **LibreSprite** oder **Aseprite** öffnen.
@@ -75,11 +75,11 @@ of any existing mascot. Single subject centered, whole body visible, plain solid
 **Der Hund (immer gleich beschreiben):**
 
 ```
-The character "Pfotchi": a small round fluffy dog with big soft floppy ears, large round solid black eyes set wide apart and low on
-the face, each with one white highlight pixel, a tiny black nose, a small "ω" shaped mouth, light grey dithered
-blush cheeks, short stubby legs and a small curled tail.
-Oversized round head (about 60% of the total height), like a plush toy. Seen in 3/4 view, body facing slightly
-to the right. The character fills almost the whole canvas (only 2-3 pixels margin), so it looks big and readable.
+The character "Pfotchi": a small fluffy white dog drawn with very chunky pixels (24x24 pixel grid, each pixel
+doubled). Wide round head, upright ears with folded-over tips pointing outwards and dark grey inner ears,
+round solid black eyes with one white highlight pixel, wide apart, a small nose and a tiny "人" shaped mouth,
+two light grey cheek pixels, a small body with short stubby legs and a big bushy tail curling up on the left
+behind the body. Front view. The character fills the whole canvas, feet on the bottom row.
 ```
 
 > **Blickrichtung:** Alle Hunde schauen leicht nach **rechts**. Läuft der Hund nach links, spiegelt das Spiel ihn automatisch.
@@ -238,7 +238,7 @@ same size 120x120 pixels, grayscale only, pixel art, no gradients, no anti-alias
 
 ## 8. Checkliste
 
-- [ ] Welpe gefällt mir → als Referenz für alle weiteren Hunde
+- [ ] Platzhalter-Hund als Referenzbild mitgegeben
 - [ ] `pet_baby` (7) · `pet_child` (7) · `pet_teen` (7)
 - [ ] `pet_sunny` (7) · `pet_cozy` (7) · `pet_rascal` (7)
 - [ ] `pet_egg` (2) · `pet_ghost` (2)

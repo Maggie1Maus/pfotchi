@@ -6,9 +6,9 @@ damit das Spiel sofort läuft, bevor die richtigen Bilder (docs/BILDAUFTRAG.md) 
     python3 tools/make_placeholders.py           # überschreibt NUR fehlende Dateien
     python3 tools/make_placeholders.py --force   # überschreibt alles
 
-Stil: 4 Graustufen, geschlossene schwarze Umrisse, großer runder Kopf.
-Die Figuren werden aus Formen (Ellipsen, Polygone) zusammengesetzt. Die Umrisse
-entstehen automatisch an jeder Kante zwischen Form und Umgebung.
+Stil: 4 Graustufen, geschlossene schwarze Umrisse.
+Der Hund ist von Hand als Pixel-Raster gezeichnet (tools/dog_pixels.py).
+Symbole werden aus Formen zusammengesetzt, die Umrisse entstehen dabei automatisch.
 """
 import os
 import sys
@@ -116,152 +116,24 @@ class Pix:
 
 
 # ------------------------------------------------------------------ Hunde ---
-#            Größe  Fell    Ohren  Extra
-DOGS = {
-    "baby":   (0.72, PAPER, LT, None),
-    "child":  (0.84, PAPER, LT, "spot"),
-    "teen":   (0.94, PAPER, LT, "ear_up"),
-    "sunny":  (1.00, PAPER, LT, "bandana"),
-    "cozy":   (1.00, PAPER, LT, "sweater"),
-    "rascal": (1.00, LT, DK, "patch"),
-}
+# Die Hunde sind von Hand als 24x24-Raster gezeichnet (tools/dog_pixels.py)
+# und werden 2-fach vergrößert -> grobe Pixel wie auf einem LCD-Taschenhaustier.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dog_pixels  # noqa: E402
+
+GRID_COLORS = {".": CLEAR, "#": INK, "o": PAPER, "-": LT, "=": DK}
 
 
-def eye(p, x, y, pose, extra, side):
-    """Augen: groß, schwarz, mit Lichtpunkt (2x3 + Glanz)."""
-    if pose in ("happy", "eat"):
-        p.px([(x - 1, y + 1), (x, y), (x + 1, y), (x + 2, y + 1)])
-    elif pose == "sleep":
-        p.px([(x - 1, y + 1), (x, y + 2), (x + 1, y + 2), (x + 2, y + 1)])
-    elif pose == "sick":
-        p.px([(x - 1, y - 1), (x, y - 1), (x + 1, y - 1), (x + 2, y - 1), (x + 2, y), (x + 2, y + 1),
-              (x + 1, y + 2), (x, y + 2), (x - 1, y + 2), (x - 1, y + 1), (x, y), (x + 1, y + 1)])
-    elif extra == "sweater" and pose in ("idle1", "idle2"):
-        # gemütlich: halb geschlossene Augen
-        p.px([(x - 1, y), (x, y), (x + 1, y), (x + 2, y), (x, y + 1), (x + 1, y + 1)])
-    else:
-        p.px([(x, y - 1), (x + 1, y - 1)])
-        p.px([(xx, yy) for xx in range(x - 1, x + 3) for yy in range(y, y + 3)])
-        p.px([(x, y)], PAPER)  # Lichtpunkt
-        if pose == "sad":
-            p.px([(x - 1, y - 2), (x, y - 2)] if side < 0 else [(x + 1, y - 2), (x + 2, y - 2)])
-
-
-def draw_dog(pose, k, fur, ear, extra):
-    W = 48
-    p = Pix(W, W)
-    ground = 46
-    cx = 23  # Körpermitte, Gesicht schaut leicht nach rechts (+2)
-
-    def S(v):
-        return v * k
-
-    bob = 1 if pose == "idle2" else 0
-    head_dy = {"eat": 4, "sad": 1, "sick": 1}.get(pose, 0) + bob
-    lanky = extra == "ear_up"
-
-    if pose == "sleep":
-        # zusammengerollt: breiter flacher Körper, Kopf vorne rechts darauf
-        bw, bh = S(36), S(16)
-        p.ellipse((cx + S(11), ground - bh * 0.9, cx + S(19), ground - bh * 0.4), ear)  # Schwanz hinten links? -> rechts eingerollt
-        p.ellipse((cx - bw / 2, ground - bh, cx + bw / 2, ground), fur)
-        if extra == "sweater":
-            p.ellipse((cx - bw / 2, ground - bh, cx + bw / 2, ground), LT, outline=False)
-            p.dither((cx - bw / 2, ground - bh, cx + bw / 2, ground), PAPER)
-        hw, hh = S(28), S(22)
-        hx, hy = cx + S(4), ground - hh / 2 - 1
-    else:
-        bw = S(24) * (1.2 if extra == "sweater" else 1.0)
-        bh = S(17) * (1.15 if lanky else 1.0)
-        # Schwanz (hinter dem Körper)
-        up = pose in ("happy", "idle2", "eat")
-        tx = cx - bw / 2 + S(1)
-        ty = ground - bh * (1.0 if up else 0.55)
-        p.ellipse((tx - S(6), ty - S(5), tx + S(2), ty + S(2)), ear)
-        # Körper
-        p.ellipse((cx - bw / 2, ground - bh, cx + bw / 2, ground), fur)
-        p.ellipse((cx - bw / 4 + S(2), ground - bh * 0.75, cx + bw / 4 + S(2), ground - 2), PAPER if fur != PAPER else fur,
-                  outline=False)
-        if extra == "spot":
-            p.ellipse((cx - bw / 2, ground - bh, cx - S(2), ground - bh * 0.4), LT, outline=False)
-        if extra == "sweater":
-            p.rect((cx - bw / 2, ground - bh, cx + bw / 2, ground - S(5)), LT, outline=False)
-            for yy in range(round(ground - bh + 2), round(ground - S(5)), 3):
-                p.dither((cx - bw / 2, yy, cx + bw / 2, yy), PAPER)
-        # Pfoten
-        for sx in (-1, 1):
-            fx = cx + S(2) + sx * S(6)
-            p.ellipse((fx - S(3.5), ground - S(5), fx + S(3.5), ground), fur)
-        hw, hh = S(34), S(28)
-        hx = cx + S(1)
-        hy = ground - bh - hh * 0.32 + head_dy
-
-    # Kopf
-    top = hy - hh / 2
-    p.ellipse((hx - hw / 2, top, hx + hw / 2, hy + hh / 2), fur)
-    if pose == "sick":
-        p.dither((hx - hw / 2, top, hx + hw / 2, hy + hh / 2), LT)
-    if extra == "patch":
-        p.ellipse((hx + S(3), hy - S(6), hx + S(13), hy + S(3)), DK, outline=False)
-    # Fell-Büschel
-    if extra in ("bandana", "patch"):
-        tuft = [(hx - S(4), top + 2), (hx - S(2), top - S(3)), (hx, top + 1), (hx + S(2), top - S(4)), (hx + S(4), top + 2)]
-        if extra == "patch":
-            tuft = [(hx - S(6), top + 2), (hx - S(5), top - S(4)), (hx - S(2), top), (hx, top - S(5)), (hx + S(2), top),
-                    (hx + S(5), top - S(3)), (hx + S(5), top + 2)]
-        p.poly(tuft, fur)
-    # Ohren (über dem Kopf, hängend)
-    droop = 3 if pose in ("sad", "sick", "sleep") else 0
-    for sx in (-1, 1):
-        if extra == "ear_up" and sx == 1 and pose not in ("sad", "sick", "sleep"):
-            ex = hx + S(9)
-            p.poly([(ex - S(5), top + S(4)), (ex + S(4), top + S(5)), (ex + S(2), top - S(8))], ear)
-            continue
-        ex_out = hx + sx * (hw / 2 + S(3))
-        ex_in = hx + sx * (hw / 2 - S(7))
-        y0 = top + S(2) + droop
-        y1 = hy + S(8) + droop
-        p.ellipse((min(ex_out, ex_in), y0, max(ex_out, ex_in), y1), ear)
-    if extra == "patch":  # zerzaustes Ohr: Kerbe
-        p.ellipse((hx + hw / 2 - S(1), hy + S(2) + droop, hx + hw / 2 + S(4), hy + S(5) + droop), ear)
-    # Halstuch
-    if extra == "bandana" and pose != "sleep":
-        by = hy + hh / 2 - S(2)
-        p.poly([(hx - S(9), by), (hx + S(9), by), (hx + S(1), by + S(8))], DK)
-
-    p.finish()
-
-    # Gesicht (nach dem Umriss)
-    fx = hx + S(2)  # Gesichtsmitte leicht rechts
-    ey = round(hy + S(1))
-    ex1, ex2 = round(fx - S(7)), round(fx + S(6))
-    eye(p, ex1, ey, pose, extra, -1)
-    eye(p, ex2, ey, pose, extra, 1)
-    # Bäckchen
-    for bx in (ex1 - 2, ex2 + 2):
-        p.px([(bx, ey + 4), (bx + 1, ey + 5), (bx + 2, ey + 4)], LT)
-    # Nase
-    nx, ny = round(fx), round(ey + 3)
-    p.px([(nx - 1, ny), (nx, ny), (nx + 1, ny), (nx, ny + 1)])
-    # Mund
-    my = ny + 2
-    if pose in ("happy", "eat"):
-        p.px([(nx - 2, my), (nx + 2, my), (nx - 1, my + 1), (nx, my + 1), (nx + 1, my + 1), (nx - 1, my + 2), (nx + 1, my + 2), (nx, my + 3)])
-        p.px([(nx, my + 2)], LT)  # Zunge
-    elif pose in ("sad", "sick"):
-        p.px([(nx - 1, my + 1), (nx, my), (nx + 1, my + 1)])
-    elif pose != "sleep":
-        p.px([(nx - 2, my), (nx - 1, my + 1), (nx, my), (nx + 1, my + 1), (nx + 2, my)])  # ω
-    if pose == "sad":  # Träne
-        p.px([(ex1, ey + 4), (ex1, ey + 5)], PAPER)
-        p.px([(ex1 - 1, ey + 4), (ex1 + 1, ey + 5), (ex1, ey + 6)], INK)
-    if pose == "sick":  # Schweißtropfen
-        sx, sy = round(hx + hw / 2 - S(2)), round(top + 1)
-        p.px([(sx, sy), (sx - 1, sy + 1), (sx + 1, sy + 1), (sx - 1, sy + 2), (sx + 1, sy + 2), (sx, sy + 3)])
-        p.px([(sx, sy + 1), (sx, sy + 2)], PAPER)
-    if extra == "bandana" and pose in ("idle1", "happy"):  # Glitzer
-        p.px([(3, 6), (2, 7), (3, 7), (4, 7), (3, 8)])
-    return p.img
+def grid_image(rows):
+    img = Image.new("RGBA", (48, 48), CLEAR)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            c = GRID_COLORS[ch]
+            if c != CLEAR:
+                for dy in (0, 1):
+                    for dx in (0, 1):
+                        img.putpixel((2 * x + dx, 2 * y + dy), c)
+    return img
 
 
 def strip(frames, size=48):
@@ -271,47 +143,11 @@ def strip(frames, size=48):
     return s
 
 
-def draw_egg(tilt):
-    p = Pix(48, 48)
-    ox = 2 * tilt
-    p.ellipse((10 + ox, 6, 38 + ox, 46), PAPER)
-    for (x, y, r) in ((16, 20, 3), (30, 28, 4), (19, 37, 2), (31, 14, 2)):
-        p.ellipse((x + ox - r, y - r, x + ox + r, y + r), LT, outline=False)
-    p.finish()
-    # Pfotenabdruck
-    x, y = 23 + ox, 30
-    p.px([(x, y), (x + 1, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x + 2, y + 1), (x, y + 2), (x + 1, y + 2)], DK)
-    p.px([(x - 2, y - 2), (x, y - 3), (x + 1, y - 3), (x + 3, y - 2)], DK)
-    p.px([(15 + ox, 11), (14 + ox, 12)], PAPER)
-    return p.img
-
-
-def draw_ghost(up):
-    p = Pix(48, 48)
-    y = 18 - 2 * up
-    for sx in (-1, 1):  # Flügel
-        p.ellipse((24 + sx * 16 - 5, y + 2, 24 + sx * 16 + 5, y + 14), LT)
-    p.shape(lambda d: (d.ellipse((10, y - 10, 38, y + 16), fill=1), d.rectangle((10, y + 2, 38, y + 22), fill=1),
-                       [d.ellipse((10 + i * 7, y + 18, 17 + i * 7, y + 26), fill=1) for i in range(4)]), PAPER)
-    for sx in (-1, 1):  # Ohren
-        p.ellipse((24 + sx * 14 - 4, y - 6, 24 + sx * 14 + 4, y + 10), PAPER)
-    p.finish()
-    # Heiligenschein
-    p.d.ellipse((15, y - 17, 33, y - 12), outline=INK)
-    p.d.ellipse((16, y - 16, 32, y - 13), outline=LT)
-    p.px([(19, y + 2), (20, y + 3), (21, y + 3), (22, y + 2)])
-    p.px([(27, y + 2), (28, y + 3), (29, y + 3), (30, y + 2)])
-    p.px([(17, y + 6), (18, y + 7), (32, y + 6), (31, y + 7)], LT)
-    p.px([(23, y + 6), (24, y + 7), (25, y + 6)])
-    return p.img
-
-
 def make_pets():
-    poses = ["idle1", "idle2", "happy", "sad", "eat", "sleep", "sick"]
-    for name, (k, fur, ear, extra) in DOGS.items():
-        save(strip([draw_dog(p, k, fur, ear, extra) for p in poses]), "pet_" + name)
-    save(strip([draw_egg(t) for t in (0, 1)]), "pet_egg")
-    save(strip([draw_ghost(u) for u in (0, 1)]), "pet_ghost")
+    for form in ("baby", "child", "teen", "sunny", "cozy", "rascal"):
+        save(strip([grid_image(dog_pixels.dog(form, p)) for p in dog_pixels.POSES]), "pet_" + form)
+    save(strip([grid_image(dog_pixels.egg(t)) for t in (0, 1)]), "pet_egg")
+    save(strip([grid_image(dog_pixels.ghost(u)) for u in (0, 1)]), "pet_ghost")
 
 
 # ---------------------------------------------------------- Symbole 16x16 ---

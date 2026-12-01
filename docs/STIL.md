@@ -38,14 +38,18 @@ Er soll niedlich wirken wie ein Plüschtier und nicht realistisch aussehen.
 
 | Merkmal | Vorgabe |
 |---|---|
-| Proportionen | Kopf ca. **60 %** der Höhe, Körper klein und rund, kurze Stummelbeine |
-| Augen | groß, rund, schwarz, mit **einem weißen Lichtpunkt** oben (2×2 oder 1×1 Pixel), weit auseinander und tief im Gesicht |
-| Nase und Maul | winzige schwarze Nase, Maul als kleines „ω“ oder einfacher Bogen |
-| Bäckchen | hellgrau gerastert, 2–3 Pixel, unter den Augen |
-| Ohren | groß, weich, hängend (Ausnahme: Halbstarker mit einem frechen Stehohr) |
-| Fell | weiß bzw. Papier, Flecken in Hell- oder Dunkelgrau |
-| Blickrichtung | leicht nach **rechts** (3/4-Ansicht). Läuft er nach links, spiegelt das Spiel ihn. |
-| Größe | füllt die **48 × 48** Pixel fast ganz (2–3 Pixel Rand), Pfoten auf der untersten Zeile |
+| Pixel | **grob**: gezeichnet auf einem 24 × 24-Raster, jedes Pixel doppelt → 48 × 48. So wirkt er wie auf einem echten LCD. |
+| Proportionen | breiter, runder Kopf (gut die Hälfte der Höhe), kleiner Körper, kurze Stummelbeine |
+| Ohren | aufgestellt mit **umgeknickten Spitzen** nach außen, innen dunkelgrau. Traurig, krank, schlafend: Ohren hängen seitlich. |
+| Augen | rund, schwarz, 4 × 4 Raster-Pixel mit **einem weißen Lichtpunkt** oben links, weit auseinander |
+| Nase und Maul | kleine Nase (3 Pixel), darunter Maul wie „人“ |
+| Bäckchen | 2 hellgraue Pixel neben den Augen |
+| Schwanz | großer buschiger Schwanz, links hinter dem Körper nach oben geringelt |
+| Ansicht | von **vorn**, Schwanz links. Läuft er nach links, spiegelt das Spiel ihn. |
+| Größe | Erwachsene füllen die 48 × 48 Pixel ganz aus, Pfoten auf der untersten Zeile. Welpe = Kopf mit Füßchen. |
+
+**Vorlage:** Die Platzhalter in `assets/sprites/pet_*.png` (gezeichnet in `tools/dog_pixels.py`) zeigen genau diesen Hund in allen Posen.
+Für die Bild-KI kannst du sie als Referenzbild mitgeben.
 
 **Unterschied der Formen** nur durch Silhouette, Fellflecken und ein Accessoire (Halstuch, Pulli, zerzaustes Büschel), nicht durch Farbe.
 Sie sollen auch als reine Schwarz-Weiß-Silhouette unterscheidbar sein.
