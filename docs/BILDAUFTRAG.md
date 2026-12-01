@@ -10,6 +10,8 @@ Pfotchi läuft schon jetzt mit selbst gemalten Platzhaltern. Für das richtige A
 | Gegenstände | 4 | 16 × 16 | Napf, Knochen, Häufchen, Medizin |
 | Hintergründe | 2 | 120 × 120 | das Zimmer (Tag und Nacht) |
 
+**Stil: nur Schwarz-Weiß / Graustufen, keine Farben.** Die Hunde sollen besonders niedlich (Kawaii) sein und das 48×48-Bild fast komplett ausfüllen, damit sie groß wirken.
+
 Im Spiel wird alles **2-fach vergrößert**. Ein 48er-Hund ist also 96 Pixel groß, ein Hintergrund füllt 240 × 240.
 
 ---
@@ -59,17 +61,21 @@ Ei und Geist haben nur die Posen 1 und 2.
 ## 2. Stil-Vorgabe (vor jeden Prompt kopieren)
 
 ```
-Pixel art sprite in the style of a modern retro handheld game. Clean 1-pixel outline in dark aubergine (#3B3045).
-Soft pastel palette: cream, sage green, dusty rose, warm caramel and brown tones. Flat shading with at most
-2 shades per color, no gradients, no anti-aliasing, no blur, no text, no watermark. Cute, cozy, slightly chibi
-proportions. Single subject centered, whole body visible, plain solid magenta (#FF00FF) background.
+Pixel art sprite in the style of a classic black-and-white handheld game (Game Boy / e-ink look).
+GRAYSCALE ONLY: strictly no colors, only black, dark grey, light grey and white (max. 4 gray levels).
+Clean 1-pixel black outline. Flat shading, simple dithering allowed, no gradients, no anti-aliasing, no blur,
+no text, no watermark. Extremely cute kawaii chibi style: big round head, huge sparkling eyes with white
+highlights, tiny nose, round soft shapes, short stubby limbs. Single subject centered, whole body visible,
+plain solid magenta (#FF00FF) background (technical transparency key, not part of the artwork).
 ```
 
 **Der Hund (immer gleich beschreiben):**
 
 ```
-The character "Pfotchi": a small round fluffy dog with big floppy ears, big shiny dark eyes, a tiny black nose,
-soft pink cheeks, short stubby legs and a small curled tail. Seen in 3/4 view, body facing slightly to the right.
+The character "Pfotchi": a small round fluffy dog with big floppy ears, very large round glossy black eyes with two white highlights each, a tiny black nose,
+a little smiling mouth, light grey dithered blush cheeks, short stubby legs and a small curled tail.
+Oversized round head (about 60% of the total height), like a plush toy. Seen in 3/4 view, body facing slightly
+to the right. The character fills almost the whole canvas (only 2-3 pixels margin), so it looks big and readable.
 ```
 
 > **Blickrichtung:** Alle Hunde schauen leicht nach **rechts**. Läuft der Hund nach links, spiegelt das Spiel ihn automatisch.
@@ -83,67 +89,67 @@ Pro Hund erzeugst du am besten jede Pose einzeln. Dazu ersetzt du `<POSE>` durch
 ```
 idle1:  sitting upright, calm neutral expression, eyes open
 idle2:  same as sitting neutral, but head slightly lower as if breathing in, tail on the other side
-happy:  sitting, eyes closed in happy arcs (^ ^), mouth open with little pink tongue, tail raised and wagging
+happy:  sitting, eyes closed in happy arcs (^ ^), mouth open with little light grey tongue, tail raised and wagging
 sad:    sitting, ears drooping down, eyes watery with one small tear, mouth turned down
 eat:    head lowered towards the ground, mouth open, chewing, eyes closed happily
 sleep:  lying curled up on the floor, eyes closed, peaceful, small and round
-sick:   sitting, face tinted pale green, dizzy spiral eyes, a blue sweat drop, wobbly mouth
+sick:   sitting, face shaded light grey, dizzy spiral eyes, a white sweat drop, wobbly mouth
 ```
 
 ### 3.1 Welpe – `pet_baby`
 Die erste Form nach dem Schlüpfen. Klein, fast nur Kopf.
 ```
-[STIL] [HUND] Baby puppy version: very small, head almost as big as the body, cream colored fur with light
-caramel ears, extra big eyes, tiny paws. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Baby puppy version: very small, head almost as big as the body, white fur with light grey
+ears, extra big eyes, tiny paws. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.2 Junghund – `pet_child`
 Etwas größer, neugierig, erste Farbflecken.
 ```
-[STIL] [HUND] Young dog version: a bit bigger than a puppy, cream fur with caramel patches on ears and back,
-curious lively expression. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Young dog version: a bit bigger than a puppy, white fur with light grey patches on ears and back,
+curious lively expression. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.3 Halbstarker – `pet_teen`
 Teenager: schlaksiger, ein Ohr steht frech hoch.
 ```
-[STIL] [HUND] Teenage dog version: slightly lanky, longer legs, caramel fur, one ear standing up cheekily while
-the other flops down, a confident little grin. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Teenage dog version: slightly lanky, longer legs, mid-grey fur, one ear standing up cheekily while
+the other flops down, a confident little grin. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.4 Erwachsen „Sonnenschein“ – `pet_sunny`
 Die beste Form, nur bei sehr guter Pflege und Erziehung.
 ```
-[STIL] [HUND] Adult dog, best-cared-for version: fluffy golden fur that shines, a dusty rose bandana around the
-neck, proud and joyful posture, sparkling eyes. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Adult dog, best-cared-for version: fluffy white-and-light-grey fur that shines, a dark grey bandana around the
+neck, proud and joyful posture, sparkling eyes. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.5 Erwachsen „Gemütlich“ – `pet_cozy`
 Die mittlere Form: rund, gemütlich, liebenswert.
 ```
-[STIL] [HUND] Adult dog, cozy version: round and chubby, soft beige and light brown fur, wearing a small
-sage green knitted sweater, gentle sleepy half-closed eyes, very huggable. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Adult dog, cozy version: round and chubby, soft light grey fur, wearing a small
+dark grey knitted sweater, gentle sleepy half-closed eyes, very huggable. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.6 Erwachsen „Strolch“ – `pet_rascal`
 Die Form bei wenig Pflege oder Erziehung. Zerzaust, aber trotzdem süß.
 ```
-[STIL] [HUND] Adult dog, scruffy rascal version: messy grey-brown fur with a wild tuft on the head, a dark patch
-around one eye, one slightly tattered ear, mischievous but still cute expression. Pose: <POSE>. Sprite size 48x48 pixels.
+[STIL] [HUND] Adult dog, scruffy rascal version: messy dark grey fur with a wild tuft on the head, a black patch
+around one eye, one slightly tattered ear, mischievous but still cute expression. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.7 Ei – `pet_egg` (2 Posen: `_idle1`, `_idle2`)
 ```
-[STIL] A cute egg, cream colored shell with soft caramel spots and a tiny paw print on the front, standing upright.
-Pose: <idle1: standing still | idle2: slightly tilted to the right as if wobbling>. Sprite size 48x48 pixels.
+[STIL] A cute egg, white shell with light grey spots and a tiny paw print on the front, standing upright.
+Pose: <idle1: standing still | idle2: slightly tilted to the right as if wobbling>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ### 3.8 Hundehimmel – `pet_ghost` (2 Posen: `_idle1`, `_idle2`)
 Nach dem Tod. Bitte tröstlich, nicht gruselig.
 ```
 [STIL] A gentle, friendly ghost version of the little dog: soft white translucent-looking body with floppy ears,
-closed peaceful eyes, a golden halo above the head and two tiny white wings, floating. Comforting, not spooky.
-Pose: <idle1: floating | idle2: floating a little higher>. Sprite size 48x48 pixels.
+closed peaceful eyes, a white halo with black outline above the head and two tiny white wings, floating. Comforting, not spooky.
+Pose: <idle1: floating | idle2: floating a little higher>. Sprite size 48x48 pixels, dog fills the whole frame.
 ```
 
 ---
@@ -153,19 +159,19 @@ Pose: <idle1: floating | idle2: floating a little higher>. Sprite size 48x48 pix
 Die Symbole müssen auch winzig klar erkennbar sein. Dicke Formen, wenig Details.
 
 ```
-[STIL] Tiny 16x16 pixel icon, bold simple shape, readable at small size: <MOTIV>
+[STIL] Tiny 16x16 pixel icon, grayscale only, bold simple shape, readable at small size: <MOTIV>
 ```
 
 | Datei | Motiv (für `<MOTIV>`) | Funktion |
 |---|---|---|
-| `icon_food.png` | `a dog food bowl filled with kibble, dusty rose bowl` | Füttern |
-| `icon_play.png` | `a sage green tennis ball` | Spielen |
-| `icon_clean.png` | `a small broom with yellow bristles` | Putzen |
-| `icon_light.png` | `a yellow light bulb` | Licht an/aus |
-| `icon_medicine.png` | `a red and white medicine capsule` | Medizin |
-| `icon_discipline.png` | `a cream speech bubble with a red exclamation mark` | Erziehen |
-| `icon_status.png` | `three vertical bars like a bar chart in sage, rose and yellow` | Status |
-| `icon_menu.png` | `a grey cog wheel` | Menü |
+| `icon_food.png` | `a dog food bowl filled with kibble, light grey bowl` | Füttern |
+| `icon_play.png` | `a mid-grey tennis ball with white curved lines` | Spielen |
+| `icon_clean.png` | `a small broom with white bristles` | Putzen |
+| `icon_light.png` | `a white light bulb with black outline` | Licht an/aus |
+| `icon_medicine.png` | `a dark grey and white medicine capsule` | Medizin |
+| `icon_discipline.png` | `a white speech bubble with a black exclamation mark` | Erziehen |
+| `icon_status.png` | `three vertical bars like a bar chart in dark grey, mid grey and light grey` | Status |
+| `icon_menu.png` | `a dark grey cog wheel` | Menü |
 
 ---
 
@@ -175,14 +181,14 @@ Erscheinen in einer Blase neben dem Kopf des Hundes.
 
 | Datei | Motiv | Wann |
 |---|---|---|
-| `emo_heart.png` | `a full pink heart` | glücklich, Status „voll“ |
-| `emo_heart_empty.png` | `an empty heart, only outline with very light grey-pink fill` | Status „leer“ |
-| `emo_sick.png` | `a small pale green face with x eyes, feeling sick` | krank |
-| `emo_zzz.png` | `three blue letters Z getting smaller, sleeping symbol` | schläft |
-| `emo_angry.png` | `a red anger vein symbol (four curved lines)` | wird geschimpft |
+| `emo_heart.png` | `a full black heart with a white highlight` | glücklich, Status „voll“ |
+| `emo_heart_empty.png` | `an empty heart, only outline with white fill` | Status „leer“ |
+| `emo_sick.png` | `a small light grey face with x eyes, feeling sick` | krank |
+| `emo_zzz.png` | `three dark grey letters Z getting smaller, sleeping symbol` | schläft |
+| `emo_angry.png` | `a black anger vein symbol (four curved lines)` | wird geschimpft |
 | `emo_note.png` | `a single black music note` | will Aufmerksamkeit (Erziehungs-Test) |
-| `emo_attention.png` | `a yellow circle with a dark exclamation mark` | Ruf: braucht dich |
-| `emo_sparkle.png` | `a yellow four-pointed sparkle star` | Freude, Entwicklung |
+| `emo_attention.png` | `a white circle with black outline and black exclamation mark` | Ruf: braucht dich |
+| `emo_sparkle.png` | `a white four-pointed sparkle star with black outline` | Freude, Entwicklung |
 
 ---
 
@@ -190,10 +196,10 @@ Erscheinen in einer Blase neben dem Kopf des Hundes.
 
 | Datei | Motiv |
 |---|---|
-| `item_meal.png` | `a blue dog bowl full of brown food, side view` |
-| `item_snack.png` | `a cream colored dog bone treat` |
-| `item_poop.png` | `a cute cartoon poop swirl, brown, with tiny highlight` |
-| `item_medicine.png` | `a small orange medicine bottle with white label` |
+| `item_meal.png` | `a dark grey dog bowl full of kibble, side view` |
+| `item_snack.png` | `a white dog bone treat` |
+| `item_poop.png` | `a cute cartoon poop swirl, dark grey, with tiny white highlight` |
+| `item_medicine.png` | `a small dark grey medicine bottle with white label` |
 
 ---
 
@@ -208,18 +214,18 @@ Erscheinen in einer Blase neben dem Kopf des Hundes.
 ### `bg_room_day.png`
 ```
 Pixel art background, 120x120 pixels, side view of a cozy small room for a virtual pet game.
-Cream wallpaper with a subtle dotted pattern, sage green wainscoting on the lower wall, light wooden floor
-starting at the bottom sixth of the image. A small window with blue sky and a cloud on the upper left side,
+Light grey wallpaper with a subtle dotted pattern, mid-grey wainscoting on the lower wall, light grey wooden floor
+starting at the bottom sixth of the image. A small window with a white cloud on the upper left side,
 a small framed picture on the upper right, a potted plant in the bottom right corner. Keep the center and the
-floor area empty. Soft pastel palette (cream, sage, dusty rose, caramel), 1-pixel dark aubergine outlines,
+floor area empty. Grayscale only (black, dark grey, light grey, white), no colors, 1-pixel black outlines,
 flat shading, no gradients, no anti-aliasing, no text.
 ```
 
 ### `bg_room_night.png`
 ```
-The exact same room as the reference image, but at night with the lights off: deep blue and violet tones,
-window shows a dark sky with a pale yellow moon and a few stars, everything darker and calm. Same layout,
-same size 120x120 pixels, pixel art, no gradients, no anti-aliasing.
+The exact same room as the reference image, but at night with the lights off: very dark grey and black tones,
+window shows a black sky with a white moon and a few stars, everything darker and calm. Same layout,
+same size 120x120 pixels, grayscale only, pixel art, no gradients, no anti-aliasing.
 ```
 (Das Tag-Bild als Referenz mitgeben.)
 
