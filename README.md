@@ -16,6 +16,7 @@ Pixel-Art in Pastellfarben, Piep-Töne, Echtzeit: Der Hund lebt rund zwei Wochen
 - Speichert im Flash und rechnet nach dem Einschalten die verpasste Zeit nach
 
 Details: [docs/DESIGN.md](docs/DESIGN.md)
+Aussehen und Stil: [docs/STIL.md](docs/STIL.md)
 
 ## Ordner
 

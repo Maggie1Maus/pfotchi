@@ -4,7 +4,8 @@
 Ein kleiner Hund lebt in Echtzeit etwa **zwei Wochen** lang auf dem Gerät. Wie gut du dich kümmerst, entscheidet, **was für ein Hund er wird** und ob er alt und glücklich wird.
 
 ## Rahmen
-- **Stil:** Mischung aus retro und modern. Pixel-Art mit sichtbaren Pixeln und Piep-Tönen, aber in Farbe mit weicher Pastellpalette (Creme, Salbei, Rosé).
+- **Stil:** wie ein klassisches LCD-Taschenhaustier: Pixel-Art in Schwarz-Weiß mit etwas Grau, dicke Umrisse, sehr niedlicher Hund, Piep-Töne. Details in der [Stil-Richtlinie](STIL.md).
+- **Bildschirm:** Querformat, 320 × 240 (Waveshare RP2350-Touch-LCD-2.8 quer gehalten).
 - **Konsequenzen:** Der Hund kann sterben.
 - **Lebensdauer:** ca. 2 Wochen.
 - **Zielgruppe:** ich selbst. Fordernd wie ein echtes Tamagotchi, aber mit Pause-Funktion für Arbeit und Unterwegs.
@@ -62,14 +63,14 @@ Welpe und Ei können nicht sterben.
 
 | Taste | Wirkung |
 |---|---|
-| Steuerkreuz | Symbol auswählen (links/rechts blättert, hoch/runter wechselt die Reihe) |
+| Steuerkreuz | Symbol auswählen (hoch/runter blättert, links/rechts wechselt die Spalte) |
 | A | ausführen / bestätigen |
 | B | zurück / Auswahl aufheben |
 | Start | Pause an/aus |
 | Select („Reset“) | Status anzeigen |
 
-**Obere Leiste:** Füttern · Spielen · Putzen · Licht
-**Untere Leiste:** Medizin · Erziehen · Status · Menü
+**Linke Spalte:** Füttern · Spielen · Putzen · Licht
+**Rechte Spalte:** Medizin · Erziehen · Status · Menü
 
 **Minispiel „Links oder rechts?“:** 5 Runden. Rate, in welche Richtung der Hund schaut. Ab 3 Treffern gibt es +1 Laune und −1 g.
 

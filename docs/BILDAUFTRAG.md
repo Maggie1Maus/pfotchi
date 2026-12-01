@@ -5,12 +5,14 @@ Pfotchi läuft schon jetzt mit selbst gemalten Platzhaltern. Für das richtige A
 | Gruppe | Anzahl | Größe (Pixel) | Wo im Spiel |
 |---|---|---|---|
 | Hunde-Sets (Posen) | 8 Sets, zusammen 46 Posen | 48 × 48 je Pose | Mitte des Bildschirms |
-| Menü-Symbole | 8 | 16 × 16 | obere und untere Leiste |
+| Menü-Symbole | 8 | 16 × 16 | linke und rechte Seitenspalte |
 | Gefühls-Symbole | 8 | 16 × 16 | Blase neben dem Hund |
 | Gegenstände | 4 | 16 × 16 | Napf, Knochen, Häufchen, Medizin |
 | Hintergründe | 2 | 120 × 120 | das Zimmer (Tag und Nacht) |
 
-**Stil: nur Schwarz-Weiß / Graustufen, keine Farben.** Die Hunde sollen besonders niedlich (Kawaii) sein und das 48×48-Bild fast komplett ausfüllen, damit sie groß wirken.
+**Stil:** Schwarz-Weiß wie ein klassisches LCD-Taschenhaustier, dazu etwas Grau. Keine Farben. Alle Regeln stehen in der **[Stil-Richtlinie](STIL.md)**. Die Hunde sollen besonders niedlich sein und das 48×48-Bild fast komplett ausfüllen, damit sie groß wirken.
+
+**Bildschirm quer:** 320 × 240 Pixel. Links und rechts je eine Spalte mit 4 Symbolen, dazwischen das Zimmer (240 × 240).
 
 Im Spiel wird alles **2-fach vergrößert**. Ein 48er-Hund ist also 96 Pixel groß, ein Hintergrund füllt 240 × 240.
 
@@ -52,7 +54,7 @@ Reihenfolge und Dateiendungen der Posen:
 | 4 | `_sad` | Ohren hängen, feuchte Augen, kleine Träne | hat Hunger, ist traurig, wurde geschimpft |
 | 5 | `_eat` | Kopf leicht gesenkt, Maul offen, kaut | Fressen-Animation |
 | 6 | `_sleep` | liegt zusammengerollt, Augen zu | nachts |
-| 7 | `_sick` | grünliches Gesicht, Spiralaugen, Schweißtropfen | krank |
+| 7 | `_sick` | grau schattiertes Gesicht, Spiralaugen, Schweißtropfen | krank |
 
 Ei und Geist haben nur die Posen 1 und 2.
 
@@ -61,19 +63,21 @@ Ei und Geist haben nur die Posen 1 und 2.
 ## 2. Stil-Vorgabe (vor jeden Prompt kopieren)
 
 ```
-Pixel art sprite in the style of a classic black-and-white handheld game (Game Boy / e-ink look).
-GRAYSCALE ONLY: strictly no colors, only black, dark grey, light grey and white (max. 4 gray levels).
-Clean 1-pixel black outline. Flat shading, simple dithering allowed, no gradients, no anti-aliasing, no blur,
-no text, no watermark. Extremely cute kawaii chibi style: big round head, huge sparkling eyes with white
-highlights, tiny nose, round soft shapes, short stubby limbs. Single subject centered, whole body visible,
-plain solid magenta (#FF00FF) background (technical transparency key, not part of the artwork).
+Pixel art sprite in the style of a 1990s monochrome LCD virtual pet toy: black pixels on a pale background,
+bold closed 1-pixel black outline, white fill, very few interior lines. Mostly pure black and white, with only
+a little grey as accent (light grey #B4B4B4 and dark grey #5A5A5A for soft shading, cheeks or spots, at most a
+quarter of the sprite). Strictly no colors, no gradients, no anti-aliasing, no blur, no text, no watermark.
+Small checkerboard dithering allowed. Round, soft, simple shapes, extremely cute. Original character, not a copy
+of any existing mascot. Single subject centered, whole body visible, plain solid magenta (#FF00FF) background
+(technical transparency key, not part of the artwork).
 ```
 
 **Der Hund (immer gleich beschreiben):**
 
 ```
-The character "Pfotchi": a small round fluffy dog with big floppy ears, very large round glossy black eyes with two white highlights each, a tiny black nose,
-a little smiling mouth, light grey dithered blush cheeks, short stubby legs and a small curled tail.
+The character "Pfotchi": a small round fluffy dog with big soft floppy ears, large round solid black eyes set wide apart and low on
+the face, each with one white highlight pixel, a tiny black nose, a small "ω" shaped mouth, light grey dithered
+blush cheeks, short stubby legs and a small curled tail.
 Oversized round head (about 60% of the total height), like a plush toy. Seen in 3/4 view, body facing slightly
 to the right. The character fills almost the whole canvas (only 2-3 pixels margin), so it looks big and readable.
 ```
@@ -210,6 +214,7 @@ Erscheinen in einer Blase neben dem Kopf des Hundes.
 - Die **Mitte und die untere Hälfte** frei lassen, dort läuft der Hund herum. Möbel nur an den Rand.
 - **Oben links** (ca. 40 × 12 Pixel) ruhig halten, dort steht die Uhrzeit.
 - **Oben rechts** ruhig halten, dort blinkt das Ruf-Symbol.
+- Das Zimmer sitzt im Querformat **in der Mitte**. Links und rechts davon sind die Symbol-Spalten, der Hintergrund bleibt also quadratisch.
 
 ### `bg_room_day.png`
 ```
