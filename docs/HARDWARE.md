@@ -5,7 +5,7 @@ Was Pfotchi davon nutzt (Pins laut Waveshare-Schaltplan):
 
 | Teil | Chip | Pins | Wofür |
 |---|---|---|---|
-| Display 2,8″, 240×320 | ST7789T3 (SPI1) | SCK 10, MOSI 11, MISO 12, CS 13, DC 14, RST 15, Licht 16 | alles |
+| Display 2,8″, 240×320 (quer genutzt: 320×240) | ST7789T3 (SPI1) | SCK 10, MOSI 11, MISO 12, CS 13, DC 14, RST 15, Licht 16 | alles |
 | Echtzeituhr | PCF85063 (I2C 0x51) | SDA 6, SCL 7 | Uhrzeit, auch wenn das Gerät aus ist |
 | Audio | PCM5101 (I2S) + Verstärker | BCK 2, LRCK 3, DIN 4 | Piep-Töne über den mitgelieferten Lautsprecher |
 | Strom halten | – | GPIO 26 (BAT_EN) | muss beim Akkubetrieb sofort HIGH sein |
@@ -74,9 +74,9 @@ Zusätzlich gibt es diese Befehle:
 
 | Problem | Lösung in `config.h` |
 |---|---|
-| Farben wie ein Negativ | `LCD_INVERT` auf `0` |
-| Rot und Blau vertauscht (Hund ist blau) | `LCD_BGR` auf `1` |
-| Bild gespiegelt oder kopfüber | `LCD_ROTATION` auf `2` |
+| Bild wie ein Negativ (hell und dunkel vertauscht) | `LCD_INVERT` auf `0` |
+| (bei Graustufen egal) Rot und Blau vertauscht | `LCD_BGR` auf `1` |
+| Bild kopfüber | `LCD_ROTATION` auf `3` (Querformat andersherum) |
 | Bild flackert oder hat Fehler | `LCD_SPI_HZ` auf `20000000` |
 | Kein Ton | Lautstärkeregler am Board aufdrehen, `SOUND_VOLUME` erhöhen |
 

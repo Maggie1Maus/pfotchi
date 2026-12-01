@@ -18,7 +18,7 @@ enum class Sfx : uint8_t { None = 0, Click, Back, Call, Happy, Sad, Eat, Evolve,
 
 enum class Anim : uint8_t { None, Meal, Snack, Clean, Medicine, Cured, Scold, Unfair, Refuse, Hatch, Evolve, PlayEnd };
 
-// Menüsymbole: obere Reihe 0..3, untere Reihe 4..7
+// Menüsymbole: linke Spalte 0..3, rechte Spalte 4..7 (von oben nach unten)
 enum MenuItem : uint8_t { M_FOOD = 0, M_PLAY, M_CLEAN, M_LIGHT, M_MEDICINE, M_DISCIPLINE, M_STATUS, M_MENU, M_COUNT };
 
 class Ui {
@@ -48,7 +48,7 @@ class Ui {
   const char *animText = "";
   uint32_t heartUntil = 0;   // Herz über dem Kopf zeigen bis ...
 
-  float dogX = 72;           // linke Kante des Hundes (Bildschirm-Pixel)
+  float dogX = 72;           // linke Kante des Hundes (Pixel, gemessen ab linkem Zimmerrand)
   bool dogFlip = false;      // true = schaut nach links
   float dogTarget = 72;
   uint32_t nextWanderMs = 0, lastTickMs = 0;

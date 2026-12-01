@@ -36,15 +36,18 @@ void Canvas::roundRect(int x, int y, int w, int h, int r, uint16_t c) {
 
 uint16_t shadeColor(uint16_t c, Shade s) {
   if (s == Shade::Normal) return c;
-  uint8_t r = (c >> 11) & 0x1F, g = (c >> 5) & 0x3F, b = c & 0x1F;
-  if (s == Shade::Dim) {  // nachtblau abgedunkelt
-    r = r * 2 / 5; g = g * 2 / 5; b = (uint8_t)(b * 3 / 5 + 4);
-    if (b > 31) b = 31;
-  } else {  // Graustufen
-    uint8_t l = (uint8_t)((r * 2 + g + b * 2) / 5);  // grob, 0..31ish
-    r = l; g = (uint8_t)(l * 2); b = l;
+  // Helligkeit 0..255 grob bestimmen und eine Stufe der 4er-Palette tiefer gehen
+  int r = ((c >> 11) & 0x1F) * 255 / 31, g = ((c >> 5) & 0x3F) * 255 / 63, b = (c & 0x1F) * 255 / 31;
+  int l = (r * 3 + g * 6 + b) / 10;
+  if (s == Shade::Invert) {
+    if (l > 212) return col::INK;
+    if (l > 135) return col::GREY_DK;
+    if (l > 58) return col::GREY_LT;
+    return col::PAPER;
   }
-  return (uint16_t)((r << 11) | (g << 5) | b);
+  if (l > 212) return col::GREY_LT;
+  if (l > 135) return col::GREY_DK;
+  return col::INK;
 }
 
 void Canvas::blit(const Sprite *s, int x, int y, int scale, bool flip, Shade shade) {

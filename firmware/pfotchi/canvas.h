@@ -1,4 +1,4 @@
-// canvas.h – einfacher Bildspeicher (240x320, RGB565) mit Zeichenfunktionen.
+// canvas.h – einfacher Bildspeicher (320x240 quer, RGB565) mit Zeichenfunktionen.
 // Alles wird erst hier gemalt und dann in einem Rutsch ans Display geschickt (kein Flackern).
 // Hardwareunabhängig -> läuft auch am PC für die Vorschau-Bilder.
 #pragma once
@@ -21,27 +21,22 @@ constexpr uint16_t rgb(uint8_t r, uint8_t g, uint8_t b) {
   return (uint16_t)(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
 }
 
-// Farbpalette: Creme, Salbei, Rosé – passend zum Pixel-Look
+// Palette laut docs/STIL.md: 4 Töne wie ein LCD-Taschenhaustier.
+// "Schwarz zeichnet, Weiß füllt, Grau verziert."
 namespace col {
-constexpr uint16_t CREAM     = rgb(248, 241, 230);
-constexpr uint16_t CREAM_DK  = rgb(232, 220, 202);
-constexpr uint16_t INK       = rgb(59, 48, 69);
-constexpr uint16_t INK_SOFT  = rgb(120, 105, 125);
-constexpr uint16_t ROSE      = rgb(236, 172, 172);
-constexpr uint16_t ROSE_DK   = rgb(205, 120, 130);
-constexpr uint16_t SAGE      = rgb(168, 196, 160);
-constexpr uint16_t SAGE_DK   = rgb(105, 140, 100);
-constexpr uint16_t NIGHT     = rgb(28, 30, 52);
-constexpr uint16_t WHITE     = rgb(255, 255, 255);
-constexpr uint16_t YELLOW    = rgb(245, 205, 90);
+constexpr uint16_t INK     = rgb(26, 26, 26);     // Tinte: Umrisse, Schrift
+constexpr uint16_t GREY_DK = rgb(90, 90, 90);     // Dunkelgrau: Schatten, Nacht, Hinweise
+constexpr uint16_t GREY_LT = rgb(180, 180, 180);  // Hellgrau: Auswahl, Muster
+constexpr uint16_t PAPER   = rgb(244, 244, 238);  // Papier: Flächen
 }  // namespace col
 
-enum class Shade : uint8_t { Normal, Dim, Gray };
+// Dim = eine Graustufe dunkler (Licht aus), Invert = hell/dunkel vertauscht (Symbole auf dunklem Grund)
+enum class Shade : uint8_t { Normal, Dim, Invert };
 
 class Canvas {
  public:
-  static constexpr int W = 240;
-  static constexpr int H = 320;
+  static constexpr int W = 320;
+  static constexpr int H = 240;
   uint16_t *buf = nullptr;  // W*H Pixel
 
   void fill(uint16_t c);

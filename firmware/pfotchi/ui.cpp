@@ -30,11 +30,16 @@ void Ui::handleInput(uint8_t p, uint32_t ms, uint32_t now) {
       }
       if (p & BTN_SELECT) { screen = Screen::Status; sound(Sfx::Click); return; }
       if (p & (BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN)) {
-        if (cursor < 0) cursor = 0;
-        else if (p & BTN_LEFT) cursor = (int8_t)((cursor + M_COUNT - 1) % M_COUNT);
-        else if (p & BTN_RIGHT) cursor = (int8_t)((cursor + 1) % M_COUNT);
-        else if (p & BTN_UP) cursor = (int8_t)(cursor % 4);
-        else if (p & BTN_DOWN) cursor = (int8_t)(cursor % 4 + 4);
+        // Querformat: hoch/runter blättert in der Spalte, links/rechts wechselt die Spalte
+        if (cursor < 0) cursor = (p & BTN_RIGHT) ? 4 : 0;
+        else {
+          int column = cursor / 4, row = cursor % 4;
+          if (p & BTN_UP) row = (row + 3) % 4;
+          else if (p & BTN_DOWN) row = (row + 1) % 4;
+          else if (p & BTN_LEFT) column = 0;
+          else if (p & BTN_RIGHT) column = 1;
+          cursor = (int8_t)(column * 4 + row);
+        }
         sound(Sfx::Click);
       }
       if ((p & BTN_A) && cursor >= 0) activate((uint8_t)cursor, ms, now);

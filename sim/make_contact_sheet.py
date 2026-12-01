@@ -11,7 +11,7 @@ if not files:
 cols = 4
 rows = (len(files) + cols - 1) // cols
 pad = 16
-W, H = 240, 320
+W, H = 320, 240
 sheet = Image.new("RGB", (cols * (W + pad) + pad, rows * (H + pad) + pad), (52, 46, 60))
 for i, f in enumerate(files):
     im = Image.open(f).convert("RGB")

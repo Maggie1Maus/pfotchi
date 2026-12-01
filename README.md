@@ -1,7 +1,7 @@
 # 🐾 Pfotchi
 
 Ein selbstgebautes Tamagotchi mit Hund, für das **Waveshare RP2350-Touch-LCD-2.8**.
-Pixel-Art in Pastellfarben, Piep-Töne, Echtzeit: Der Hund lebt rund zwei Wochen. Wie gut du dich kümmerst, entscheidet, was aus ihm wird.
+Pixel-Art in Schwarz-Weiß mit Graustufen wie ein LCD-Taschenhaustier, Querformat, Piep-Töne, Echtzeit: Der Hund lebt rund zwei Wochen. Wie gut du dich kümmerst, entscheidet, was aus ihm wird.
 
 ![Vorschau](docs/vorschau.png)
 

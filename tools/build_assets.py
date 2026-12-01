@@ -13,6 +13,7 @@ aber, wenn du die Bilder vorher in einem Pixel-Editor (Piskel, LibreSprite, Asep
 auf die exakte Größe bringst.
 
 Transparenz: echter Alpha-Kanal ODER reines Magenta (#FF00FF) als Hintergrund.
+Farben: werden automatisch auf die 4 Grautöne aus docs/STIL.md umgerechnet.
 """
 import argparse
 import os
@@ -115,6 +116,16 @@ def load_frames(name, w, h, n):
     return frames
 
 
+# Palette laut docs/STIL.md: jedes Pixel wird auf den nächsten dieser 4 Grautöne gesetzt.
+# So passen auch bunte oder weich gezeichnete KI-Bilder automatisch zum Stil.
+PALETTE = [(26, 26, 26), (90, 90, 90), (180, 180, 180), (244, 244, 238)]
+
+
+def to_palette(r, g, b):
+    lum = 0.3 * r + 0.59 * g + 0.11 * b
+    return min(PALETTE, key=lambda c: abs(c[0] - lum))
+
+
 def frame_to_array(img):
     vals = []
     for y in range(img.height):
@@ -123,6 +134,7 @@ def frame_to_array(img):
             if a < 128:
                 vals.append(KEY)
             else:
+                r, g, b = to_palette(r, g, b)
                 v = rgb565(r, g, b)
                 vals.append(KEY - 1 if v == KEY else v)
     return vals

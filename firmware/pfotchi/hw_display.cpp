@@ -17,13 +17,14 @@ void displayBegin() {
   SPI1.setSCK(PIN_LCD_SCK);
   SPI1.setTX(PIN_LCD_MOSI);
   SPI1.setRX(PIN_LCD_MISO);
-  tft.init(240, 320);
+  tft.init(240, 320);  // Panel ist physisch 240x320, gedreht ergibt das 320x240
   tft.setSPISpeed(LCD_SPI_HZ);
   tft.setRotation(LCD_ROTATION);
   tft.invertDisplay(LCD_INVERT);
 #if LCD_BGR
   // BGR-Bit im MADCTL-Register zusätzlich setzen
-  uint8_t madctl = (LCD_ROTATION == 0 ? 0xC0 : 0x00) | 0x08;
+  static const uint8_t MADCTL[4] = {0xC0, 0xA0, 0x00, 0x60};  // wie Adafruit setRotation()
+  uint8_t madctl = MADCTL[LCD_ROTATION & 3] | 0x08;
   tft.sendCommand(ST77XX_MADCTL, &madctl, 1);
 #endif
   tft.fillScreen(ST77XX_BLACK);
@@ -31,6 +32,6 @@ void displayBegin() {
 }
 
 void displayPush(const uint16_t *fb) {
-  tft.drawRGBBitmap(0, 0, const_cast<uint16_t *>(fb), 240, 320);
+  tft.drawRGBBitmap(0, 0, const_cast<uint16_t *>(fb), 320, 240);
 }
 #endif

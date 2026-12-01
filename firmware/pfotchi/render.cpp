@@ -1,9 +1,10 @@
 // render.cpp – Aussehen aller Bildschirme.
-// Aufteilung (Hochformat 240x320):
-//   y   0..39   obere Menüleiste  (Füttern, Spielen, Putzen, Licht)
-//   y  40..279  Zimmer mit Hund
-//   y 280..319  untere Menüleiste (Medizin, Erziehen, Status, Menü)
+// Aufteilung (Querformat 320x240, siehe docs/STIL.md):
+//   x   0..39   linke Spalte  (Füttern, Spielen, Putzen, Licht)
+//   x  40..279  Zimmer mit Hund (240x240)
+//   x 280..319  rechte Spalte (Medizin, Erziehen, Status, Menü)
 // Alle Grafiken werden 2-fach vergrößert -> einheitlicher Pixel-Look.
+// Farben: nur die 4 Töne aus canvas.h (Tinte, Dunkelgrau, Hellgrau, Papier).
 #include "render.h"
 #include <stdio.h>
 #include "balance.h"
@@ -13,9 +14,14 @@ namespace pf {
 
 namespace {
 
-constexpr int ROOM_Y = 40;
+constexpr int ROOM_X = 40;    // linke Kante des Zimmers
+constexpr int ROOM_Y = 0;
+constexpr int ROOM_W = 240;
 constexpr int ROOM_H = 240;
-constexpr int FEET_Y = 266;   // hier stehen die Pfoten
+constexpr int RCX = ROOM_X + ROOM_W / 2;  // Mitte des Zimmers
+constexpr int FEET_Y = 226;   // hier stehen die Pfoten
+constexpr int SIDE_W = 40;    // Breite einer Symbol-Spalte
+constexpr int FIELD_H = 60;   // Höhe eines Symbol-Felds
 constexpr int DOG_PX = 96;    // 48 * 2
 
 enum Pose { P_IDLE1 = 0, P_IDLE2, P_HAPPY, P_SAD, P_EAT, P_SLEEP, P_SICK };
@@ -44,32 +50,40 @@ const Sprite *menuIcon(int i) {
 
 bool blink(uint32_t ms, uint32_t period = 500) { return (ms / period) & 1; }
 
-void bubble(Canvas &c, const char *text, int y = 50) {
+void bubble(Canvas &c, const char *text, int y = 10) {
   int w = c.textWidth(text, 2) + 20;
-  if (w > 232) w = 232;
-  int x = (240 - w) / 2;
+  if (w > ROOM_W - 8) w = ROOM_W - 8;
+  int x = RCX - w / 2;
   c.roundRect(x, y, w, 26, 4, col::INK);
-  c.roundRect(x + 2, y + 2, w - 4, 22, 3, col::CREAM);
-  c.textCentered(120, y + 6, text, col::INK, 2);
+  c.roundRect(x + 2, y + 2, w - 4, 22, 3, col::PAPER);
+  c.textCentered(RCX, y + 6, text, col::INK, 2);
 }
 
 void panel(Canvas &c, int x, int y, int w, int h) {
   c.roundRect(x, y, w, h, 6, col::INK);
-  c.roundRect(x + 3, y + 3, w - 6, h - 6, 5, col::CREAM);
+  c.roundRect(x + 3, y + 3, w - 6, h - 6, 5, col::PAPER);
 }
 
+// Auswahl-Balken: umgekehrt dargestellt (Tinte-Fläche)
+void selBar(Canvas &c, int x, int y, int w, int h) { c.roundRect(x, y, w, h, 4, col::INK); }
+
 void bars(Canvas &c, const Ui &ui, uint32_t ms) {
-  c.rect(0, 0, 240, ROOM_Y, col::CREAM);
-  c.rect(0, 280, 240, 40, col::CREAM);
-  c.hline(0, ROOM_Y - 2, 240, col::INK);
-  c.hline(0, 280, 240, col::INK);
-  c.hline(0, 281, 240, col::INK);
-  c.hline(0, ROOM_Y - 1, 240, col::INK);
+  // links Füttern..Licht (0..3), rechts Medizin..Menü (4..7)
+  c.rect(0, 0, SIDE_W, Canvas::H, col::PAPER);
+  c.rect(Canvas::W - SIDE_W, 0, SIDE_W, Canvas::H, col::PAPER);
+  c.rect(SIDE_W - 2, 0, 2, Canvas::H, col::INK);
+  c.rect(Canvas::W - SIDE_W, 0, 2, Canvas::H, col::INK);
   for (int i = 0; i < M_COUNT; ++i) {
-    int cx = 30 + 60 * (i % 4);
-    int y = i < 4 ? 2 : 284;
-    if (ui.cursor == i) c.roundRect(cx - 22, y, 44, 35, 5, blink(ms, 400) ? col::ROSE : col::ROSE_DK);
-    c.blit(menuIcon(i), cx - 16, y + 2, 2);
+    int x = i < 4 ? 0 : Canvas::W - SIDE_W + 2;  // Innenbereich 38 px breit
+    int y = (i % 4) * FIELD_H;
+    if (i % 4) c.hline(x + 4, y, SIDE_W - 10, col::GREY_LT);
+    if (ui.cursor == i) {
+      c.roundRect(x + 2, y + 6, SIDE_W - 6, FIELD_H - 12, 4, col::GREY_LT);
+      if (blink(ms, 400)) {
+        c.frame(x + 2, y + 6, SIDE_W - 6, FIELD_H - 12, col::INK, 2);
+      }
+    }
+    c.blit(menuIcon(i), x + 3, y + (FIELD_H - 32) / 2, 2);
   }
 }
 
@@ -77,7 +91,7 @@ void clockText(Canvas &c, uint32_t now, uint16_t color) {
   DateTime t = fromSeconds(now);
   char buf[8];
   snprintf(buf, sizeof buf, "%02u:%02u", t.hour, t.minute);
-  c.text(8, ROOM_Y + 8, buf, color, 2);
+  c.text(ROOM_X + 8, ROOM_Y + 8, buf, color, 2);
 }
 
 // Das Zimmer mit Hund, Häufchen und Gefühls-Symbolen
@@ -85,28 +99,28 @@ void room(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now, int
           bool overlay = false) {
   const PetState &s = g.s;
   const bool dark = !s.lightsOn && g.alive();
-  c.rect(0, ROOM_Y, 240, ROOM_H, dark ? col::NIGHT : col::CREAM_DK);  // falls kein Hintergrundbild da ist
-  c.blit(dark ? SPR_BG_ROOM_NIGHT : SPR_BG_ROOM_DAY, 0, ROOM_Y, 2);
+  c.rect(ROOM_X, ROOM_Y, ROOM_W, ROOM_H, dark ? col::GREY_DK : col::PAPER);  // falls kein Hintergrundbild da ist
+  c.blit(dark ? SPR_BG_ROOM_NIGHT : SPR_BG_ROOM_DAY, ROOM_X, ROOM_Y, 2);
 
   for (int i = 0; i < s.poop; ++i)
-    c.blit(SPR_ITEM_POOP, 240 - 36 - 34 * i, FEET_Y - 30, 2, false, dark ? Shade::Dim : Shade::Normal);
+    c.blit(SPR_ITEM_POOP, ROOM_X + ROOM_W - 36 - 34 * i, FEET_Y - 30, 2, false, dark ? Shade::Dim : Shade::Normal);
 
-  int dx = (int)ui.dogX;
+  int dx = ROOM_X + (int)ui.dogX;
   int dy = FEET_Y - DOG_PX;
   if (!g.alive()) dy -= 30 + (blink(ms, 700) ? 4 : 0);
   c.blit(petSprite(s.form, pose), dx, dy, 2, ui.dogFlip, dark ? Shade::Dim : Shade::Normal);
 
   if (showEmotes && g.alive() && s.stage != Stage::Egg) {
     int ex = dx + (ui.dogFlip ? -8 : 72), ey = dy - 8;
-    if (s.asleep) c.blit(SPR_EMO_ZZZ, ex, ey - (blink(ms, 800) ? 4 : 0), 2);
+    if (s.asleep) c.blit(SPR_EMO_ZZZ, ex, ey - (blink(ms, 800) ? 4 : 0), 2, false, dark ? Shade::Invert : Shade::Normal);
     else if (s.sick) c.blit(SPR_EMO_SICK, ex, ey, 2);
     else if (ms < ui.heartUntil) c.blit(SPR_EMO_HEART, ex, ey - (blink(ms, 300) ? 3 : 0), 2);
     else if (s.call == Call::Discipline) c.blit(SPR_EMO_NOTE, ex, ey - (blink(ms, 300) ? 3 : 0), 2);
   }
 
   if (overlay) return;  // ein Fenster liegt darüber -> Uhr & Hinweise weglassen
-  clockText(c, now, dark ? col::CREAM : col::INK);
-  if (g.needsAttention() && blink(ms)) c.blit(SPR_EMO_ATTENTION, 240 - 40, ROOM_Y + 6, 2);
+  clockText(c, now, dark ? col::PAPER : col::INK);
+  if (g.needsAttention() && blink(ms)) c.blit(SPR_EMO_ATTENTION, ROOM_X + ROOM_W - 40, ROOM_Y + 6, 2);
   if (s.paused) bubble(c, "PAUSE", ROOM_Y + 40);
 }
 
@@ -130,7 +144,7 @@ void drawMain(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now)
 void drawAnim(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now) {
   uint32_t t = ms - ui.animStart;
   int pose = idlePose(ms);
-  int dx = (int)ui.dogX;
+  int dx = ROOM_X + (int)ui.dogX;
   int itemX = dx + (ui.dogFlip ? -20 : DOG_PX - 12), itemY = FEET_Y - 32;
   const Sprite *item = nullptr;
   bool sparkle = false;
@@ -171,21 +185,24 @@ void drawAnim(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now)
 
 void drawFoodMenu(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now) {
   room(c, g, ui, ms, now, mainPose(g, ui, ms), true, true);
-  panel(c, 30, 80, 180, 130);
+  const int px = RCX - 90;
+  panel(c, px, 40, 180, 130);
   const char *names[2] = {"Mahlzeit", "Snack"};
   const Sprite *items[2] = {SPR_ITEM_MEAL, SPR_ITEM_SNACK};
   for (int i = 0; i < 2; ++i) {
-    int y = 94 + i * 44;
-    if (ui.foodSel == i) c.roundRect(40, y - 4, 160, 40, 4, col::ROSE);
-    c.blit(items[i], 50, y, 2);
-    c.text(92, y + 9, names[i], col::INK, 2);
+    int y = 54 + i * 44;
+    bool sel = ui.foodSel == i;
+    if (sel) selBar(c, px + 10, y - 4, 160, 40);
+    if (sel) c.roundRect(px + 16, y - 2, 36, 36, 3, col::PAPER);  // Symbol bleibt auf hellem Grund
+    c.blit(items[i], px + 18, y, 2);
+    c.text(px + 62, y + 9, names[i], sel ? col::PAPER : col::INK, 2);
   }
-  c.textCentered(120, 186, "A wählen  B zurück", col::INK_SOFT, 1);
+  c.textCentered(RCX, 146, "A wählen  B zurück", col::GREY_DK, 1);
 }
 
 void drawMiniGame(Canvas &c, const Game &g, const Ui &ui, uint32_t ms) {
-  c.rect(0, ROOM_Y, 240, ROOM_H, col::CREAM_DK);
-  c.blit(SPR_BG_ROOM_DAY, 0, ROOM_Y, 2);
+  c.rect(ROOM_X, ROOM_Y, ROOM_W, ROOM_H, col::PAPER);
+  c.blit(SPR_BG_ROOM_DAY, ROOM_X, ROOM_Y, 2);
   int pose = P_IDLE1;
   bool flip = false;
   const char *msg = "Links oder rechts?";
@@ -198,16 +215,16 @@ void drawMiniGame(Canvas &c, const Game &g, const Ui &ui, uint32_t ms) {
     pose = idlePose(ms);
     // Pfeile
     if (blink(ms, 450)) {
-      c.text(14, 170, "<", col::ROSE_DK, 5);
-      c.text(240 - 40, 170, ">", col::ROSE_DK, 5);
+      c.text(ROOM_X + 14, 130, "<", col::INK, 5);
+      c.text(ROOM_X + ROOM_W - 40, 130, ">", col::INK, 5);
     }
   }
-  c.blit(petSprite(g.s.form, pose), (240 - DOG_PX) / 2, FEET_Y - DOG_PX, 2, flip);
+  c.blit(petSprite(g.s.form, pose), RCX - DOG_PX / 2, FEET_Y - DOG_PX, 2, flip);
   bubble(c, msg, ROOM_Y + 10);
   char buf[32];
   snprintf(buf, sizeof buf, "Runde %u/%u   Punkte %u", (unsigned)(ui.mgRound + 1 > bal::MINIGAME_ROUNDS ? bal::MINIGAME_ROUNDS : ui.mgRound + 1),
            (unsigned)bal::MINIGAME_ROUNDS, (unsigned)ui.mgWins);
-  c.textCentered(120, ROOM_Y + 46, buf, col::INK, 2);
+  bubble(c, buf, ROOM_Y + 42);
 }
 
 void hearts(Canvas &c, int x, int y, uint8_t n) {
@@ -216,36 +233,36 @@ void hearts(Canvas &c, int x, int y, uint8_t n) {
 
 void drawStatus(Canvas &c, const Game &g) {
   const PetState &s = g.s;
-  panel(c, 4, ROOM_Y + 4, 232, ROOM_H - 8);
-  c.textCentered(120, ROOM_Y + 14, "STATUS", col::INK, 3);
+  panel(c, ROOM_X + 4, ROOM_Y + 4, ROOM_W - 8, ROOM_H - 8);
+  c.textCentered(RCX, ROOM_Y + 14, "STATUS", col::INK, 3);
   char buf[40];
   int y = ROOM_Y + 46;
   auto row = [&](const char *label, const char *value) {
-    c.text(16, y, label, col::INK_SOFT, 2);
-    c.text(110, y, value, col::INK, 2);
+    c.text(ROOM_X + 16, y, label, col::GREY_DK, 2);
+    c.text(ROOM_X + 110, y, value, col::INK, 2);
     y += 26;
   };
-  c.textCentered(120, y - 4, s.stage == Stage::Adult ? formName(s.form) : stageName(s.stage), col::ROSE_DK, 2);
+  c.textCentered(RCX, y - 4, s.stage == Stage::Adult ? formName(s.form) : stageName(s.stage), col::GREY_DK, 2);
   y += 24;
   uint32_t days = g.ageDays();
   snprintf(buf, sizeof buf, "%lu %s", (unsigned long)days, days == 1 ? "Tag" : "Tage");
   row("Alter", buf);
   snprintf(buf, sizeof buf, "%u g", s.weight);
   row("Gewicht", buf);
-  c.text(16, y + 8, "Hunger", col::INK_SOFT, 2); hearts(c, 110, y, s.hunger); y += 34;
-  c.text(16, y + 8, "Laune", col::INK_SOFT, 2);  hearts(c, 110, y, s.happy);  y += 38;
-  c.text(16, y, "Erziehung", col::INK_SOFT, 2);
-  c.rect(130, y, 96, 16, col::INK);
-  c.rect(132, y + 2, 92, 12, col::CREAM_DK);
-  c.rect(132, y + 2, 92 * s.discipline / 100, 12, col::SAGE);
+  c.text(ROOM_X + 16, y + 8, "Hunger", col::GREY_DK, 2); hearts(c, ROOM_X + 110, y, s.hunger); y += 34;
+  c.text(ROOM_X + 16, y + 8, "Laune", col::GREY_DK, 2);  hearts(c, ROOM_X + 110, y, s.happy);  y += 38;
+  c.text(ROOM_X + 16, y, "Erziehung", col::GREY_DK, 2);
+  c.rect(ROOM_X + 130, y, 96, 16, col::INK);
+  c.rect(ROOM_X + 132, y + 2, 92, 12, col::PAPER);
+  c.rect(ROOM_X + 132, y + 2, 92 * s.discipline / 100, 12, col::GREY_DK);
   y += 26;
   snprintf(buf, sizeof buf, "Hund Nr. %u", s.generation);
-  c.textCentered(120, y + 2, buf, col::INK_SOFT, 1);
+  c.textCentered(RCX, y + 2, buf, col::GREY_DK, 1);
 }
 
 void drawMenu(Canvas &c, const Game &g, const Ui &ui) {
-  panel(c, 14, ROOM_Y + 14, 212, ROOM_H - 28);
-  c.textCentered(120, ROOM_Y + 26, "MENÜ", col::INK, 3);
+  panel(c, ROOM_X + 14, ROOM_Y + 14, ROOM_W - 28, ROOM_H - 28);
+  c.textCentered(RCX, ROOM_Y + 26, "MENÜ", col::INK, 3);
   const char *items[5] = {
       g.s.paused ? "Zeit weiterlaufen" : "Zeit anhalten",
       "Uhr stellen",
@@ -255,14 +272,15 @@ void drawMenu(Canvas &c, const Game &g, const Ui &ui) {
   };
   for (int i = 0; i < 5; ++i) {
     int y = ROOM_Y + 62 + i * 32;
-    if (ui.menuSel == i) c.roundRect(24, y - 6, 192, 28, 4, col::ROSE);
-    c.textCentered(120, y, items[i], col::INK, 2);
+    bool sel = ui.menuSel == i;
+    if (sel) selBar(c, ROOM_X + 24, y - 6, ROOM_W - 48, 28);
+    c.textCentered(RCX, y, items[i], sel ? col::PAPER : col::INK, 2);
   }
 }
 
 void drawClockSet(Canvas &c, const Ui &ui, uint32_t ms) {
-  panel(c, 10, ROOM_Y + 20, 220, 190);
-  c.textCentered(120, ROOM_Y + 32, "UHR STELLEN", col::INK, 2);
+  panel(c, ROOM_X + 10, ROOM_Y + 20, ROOM_W - 20, 190);
+  c.textCentered(RCX, ROOM_Y + 32, "UHR STELLEN", col::INK, 2);
   char f[5][6];
   snprintf(f[0], 6, "%02u", ui.clk.hour);
   snprintf(f[1], 6, "%02u", ui.clk.minute);
@@ -270,38 +288,39 @@ void drawClockSet(Canvas &c, const Ui &ui, uint32_t ms) {
   snprintf(f[3], 6, "%02u", ui.clk.month);
   snprintf(f[4], 6, "%04u", ui.clk.year);
   // Zeile 1: HH:MM (groß), Zeile 2: TT.MM.JJJJ
-  struct Pos { int x, y, scale; } pos[5] = {{50, 100, 4}, {130, 100, 4}, {38, 160, 3}, {86, 160, 3}, {134, 160, 3}};
-  c.text(108, 100, ":", col::INK, 4);
-  c.text(74, 160, ".", col::INK, 3);
-  c.text(122, 160, ".", col::INK, 3);
+  const int X = ROOM_X, Y = ROOM_Y + 60;
+  struct Pos { int x, y, scale; } pos[5] = {{X + 50, Y, 4}, {X + 130, Y, 4}, {X + 38, Y + 60, 3}, {X + 86, Y + 60, 3}, {X + 134, Y + 60, 3}};
+  c.text(X + 108, Y, ":", col::INK, 4);
+  c.text(X + 74, Y + 60, ".", col::INK, 3);
+  c.text(X + 122, Y + 60, ".", col::INK, 3);
   for (int i = 0; i < 5; ++i) {
     int w = c.textWidth(f[i], pos[i].scale);
-    if (ui.clkField == i) c.rect(pos[i].x - 2, pos[i].y + 8 * pos[i].scale + 2, w + 2, 3, blink(ms, 300) ? col::ROSE_DK : col::ROSE);
+    if (ui.clkField == i) c.rect(pos[i].x - 2, pos[i].y + 8 * pos[i].scale + 2, w + 2, 3, blink(ms, 300) ? col::INK : col::GREY_LT);
     c.text(pos[i].x, pos[i].y, f[i], col::INK, pos[i].scale);
   }
-  c.textCentered(120, ROOM_Y + 170, "Steuerkreuz: ändern", col::INK_SOFT, 1);
-  c.textCentered(120, ROOM_Y + 182, "A speichern  B zurück", col::INK_SOFT, 1);
+  c.textCentered(RCX, ROOM_Y + 170, "Steuerkreuz: ändern", col::GREY_DK, 1);
+  c.textCentered(RCX, ROOM_Y + 182, "A speichern  B zurück", col::GREY_DK, 1);
 }
 
 void drawConfirm(Canvas &c, const Game &g) {
-  panel(c, 14, ROOM_Y + 50, 212, 130);
-  c.textCentered(120, ROOM_Y + 66, "Neues Ei legen?", col::INK, 2);
-  if (g.alive()) c.textWrapped(120, ROOM_Y + 94, 190, "Dein jetziger Hund zieht dann aus!", col::ROSE_DK, 1);
-  c.textCentered(120, ROOM_Y + 140, "A = Ja   B = Nein", col::INK, 2);
+  panel(c, ROOM_X + 14, ROOM_Y + 50, ROOM_W - 28, 130);
+  c.textCentered(RCX, ROOM_Y + 66, "Neues Ei legen?", col::INK, 2);
+  if (g.alive()) c.textWrapped(RCX, ROOM_Y + 94, 190, "Dein jetziger Hund zieht dann aus!", col::GREY_DK, 1);
+  c.textCentered(RCX, ROOM_Y + 140, "A = Ja   B = Nein", col::INK, 2);
 }
 
 void drawDead(Canvas &c, const Game &g, const Ui &ui, uint32_t ms, uint32_t now) {
   room(c, g, ui, ms, now, idlePose(ms * 2 / 3), false, true);
-  c.darken(0, ROOM_Y, 240, ROOM_H);
+  c.darken(ROOM_X, ROOM_Y, ROOM_W, ROOM_H);
   // Geist noch einmal hell darüber
   int dy = FEET_Y - DOG_PX - 30 - (blink(ms, 700) ? 4 : 0);
-  c.blit(petSprite(Form::Ghost, idlePose(ms * 2 / 3)), (240 - DOG_PX) / 2, dy, 2);
-  panel(c, 14, ROOM_Y + 8, 212, 92);
-  c.textCentered(120, ROOM_Y + 20, deathText(g.s.death), col::INK, 2);
+  c.blit(petSprite(Form::Ghost, idlePose(ms * 2 / 3)), RCX - DOG_PX / 2, dy, 2);
+  panel(c, ROOM_X + 14, ROOM_Y + 8, ROOM_W - 28, 92);
+  c.textCentered(RCX, ROOM_Y + 20, deathText(g.s.death), col::INK, 2);
   char buf[40];
   snprintf(buf, sizeof buf, "Wurde %lu Tage alt", (unsigned long)g.ageDays());
-  c.textCentered(120, ROOM_Y + 46, buf, col::INK_SOFT, 2);
-  c.textCentered(120, ROOM_Y + 74, "A: neues Ei", col::ROSE_DK, 2);
+  c.textCentered(RCX, ROOM_Y + 46, buf, col::GREY_DK, 2);
+  c.textCentered(RCX, ROOM_Y + 74, "A: neues Ei", col::INK, 2);
 }
 
 }  // namespace

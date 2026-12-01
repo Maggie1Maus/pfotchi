@@ -14,8 +14,8 @@
 #define PIN_LCD_BL    16      // Hintergrundbeleuchtung (PWM)
 
 #define LCD_SPI_HZ    40000000
-#define LCD_ROTATION  0       // 0 oder 2 = Hochformat. Bild gespiegelt/kopfüber? -> 2 probieren
-#define LCD_INVERT    1       // Farben wie ein Negativ? -> 0 probieren
+#define LCD_ROTATION  1       // 1 oder 3 = Querformat (320x240). Bild kopfüber? -> 3 probieren
+#define LCD_INVERT    1       // Bild wie ein Negativ (hell/dunkel vertauscht)? -> 0 probieren
 #define LCD_BGR       0       // Rot und Blau vertauscht? -> 1 probieren
 
 // I2C-Bus (Touch, Lagesensor, RTC – und der Tasten-Expander am I2C-Stecker)

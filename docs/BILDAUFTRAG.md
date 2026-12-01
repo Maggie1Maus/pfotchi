@@ -108,7 +108,7 @@ ears, extra big eyes, tiny paws. Pose: <POSE>. Sprite size 48x48 pixels, dog fil
 ```
 
 ### 3.2 Junghund – `pet_child`
-Etwas größer, neugierig, erste Farbflecken.
+Etwas größer, neugierig, erste Fellflecken.
 ```
 [STIL] [HUND] Young dog version: a bit bigger than a puppy, white fur with light grey patches on ears and back,
 curious lively expression. Pose: <POSE>. Sprite size 48x48 pixels, dog fills the whole frame.
