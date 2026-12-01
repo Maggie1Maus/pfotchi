@@ -1,0 +1,7 @@
+# PC-Werkzeuge
+sim/test_game
+sim/preview_bin
+sim/out/
+__pycache__/
+*.o
+.DS_Store
